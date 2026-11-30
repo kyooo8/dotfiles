@@ -162,10 +162,17 @@ cmd_bye() {
   else
     target=$(resolve_agent_dir "$identifier") || return 1
   fi
-  local name
+  local name branch repo_root
   name=$(basename "$target")
+  branch=$(git -C "$target" branch --show-current)
+  repo_root=$(dirname "$(git -C "$target" rev-parse --path-format=absolute --git-common-dir)")
 
   remove_worktree "$target" "$name"
+  # worktreeを消してもローカルブランチは残るため、ここで消す。check_clean_and_pushedが
+  # 未コミット・未pushを既に弾いているので、失われるのはブランチ名だけ。
+  if [ -n "$branch" ] && ! git -C "$repo_root" branch -D "$branch"; then
+    echo "WARN: removed the worktree but branch '$branch' remains." >&2
+  fi
   echo "Removed: $target"
 }
 

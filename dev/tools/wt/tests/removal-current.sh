@@ -38,11 +38,14 @@ for shell in bash zsh; do
     wt bye .
     [ "$PWD" = "$1" ]
     [ ! -d "$2" ]
+    if [ -n "$(git -C "$1" for-each-ref --format=x "refs/heads/$4")" ]; then
+      echo "branch $4 was left behind" >&2; exit 1
+    fi
     cd "$3"
     if wt bye . >/dev/null 2>&1; then
       echo "non-repository was accepted" >&2; exit 1
     fi
     [ "$PWD" = "$3" ]
-  ' test "$tmp/main repo" "$tmp/$shell tree" "$tmp"
+  ' test "$tmp/main repo" "$tmp/$shell tree" "$tmp" "$shell"
 done
 echo 'current worktree removal tests passed (bash, zsh)'

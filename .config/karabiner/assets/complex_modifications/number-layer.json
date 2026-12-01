@@ -1,13 +1,13 @@
 {
-    "title": "Number Layer",
+    "title": "Number Layer (Right Command: hold Number)",
     "rules": [
         {
-            "description": "Number Layer",
+            "description": "Number Layer (Right Command: hold Number)",
             "manipulators": [
                 {
                     "type": "basic",
                     "from": {
-                        "key_code": "semicolon",
+                        "key_code": "right_command",
                         "modifiers": {
                             "optional": [
                                 "any"
@@ -62,7 +62,7 @@
                     ],
                     "to_if_alone": [
                         {
-                            "key_code": "semicolon"
+                            "key_code": "right_command"
                         }
                     ]
                 },
@@ -161,47 +161,6 @@
                     "to": [
                         {
                             "key_code": "end"
-                        }
-                    ],
-                    "conditions": [
-                        {
-                            "type": "variable_if",
-                            "name": "number_layer",
-                            "value": 1
-                        },
-                        {
-                            "identifiers": [
-                                {
-                                    "product_id": 12292,
-                                    "vendor_id": 14000
-                                }
-                            ],
-                            "type": "device_unless"
-                        },
-                        {
-                            "identifiers": [
-                                {
-                                    "product_id": 12484,
-                                    "vendor_id": 14000
-                                }
-                            ],
-                            "type": "device_unless"
-                        }
-                    ]
-                },
-                {
-                    "type": "basic",
-                    "from": {
-                        "key_code": "y",
-                        "modifiers": {
-                            "optional": [
-                                "any"
-                            ]
-                        }
-                    },
-                    "to": [
-                        {
-                            "key_code": "0"
                         }
                     ],
                     "conditions": [
@@ -817,6 +776,88 @@
                     "to": [
                         {
                             "key_code": "keypad_num_lock"
+                        }
+                    ],
+                    "conditions": [
+                        {
+                            "type": "variable_if",
+                            "name": "number_layer",
+                            "value": 1
+                        },
+                        {
+                            "identifiers": [
+                                {
+                                    "product_id": 12292,
+                                    "vendor_id": 14000
+                                }
+                            ],
+                            "type": "device_unless"
+                        },
+                        {
+                            "identifiers": [
+                                {
+                                    "product_id": 12484,
+                                    "vendor_id": 14000
+                                }
+                            ],
+                            "type": "device_unless"
+                        }
+                    ]
+                },
+                {
+                    "type": "basic",
+                    "from": {
+                        "key_code": "semicolon",
+                        "modifiers": {
+                            "optional": [
+                                "any"
+                            ]
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "0"
+                        }
+                    ],
+                    "conditions": [
+                        {
+                            "type": "variable_if",
+                            "name": "number_layer",
+                            "value": 1
+                        },
+                        {
+                            "identifiers": [
+                                {
+                                    "product_id": 12292,
+                                    "vendor_id": 14000
+                                }
+                            ],
+                            "type": "device_unless"
+                        },
+                        {
+                            "identifiers": [
+                                {
+                                    "product_id": 12484,
+                                    "vendor_id": 14000
+                                }
+                            ],
+                            "type": "device_unless"
+                        }
+                    ]
+                },
+                {
+                    "type": "basic",
+                    "from": {
+                        "key_code": "quote",
+                        "modifiers": {
+                            "optional": [
+                                "any"
+                            ]
+                        }
+                    },
+                    "to": [
+                        {
+                            "key_code": "return_or_enter"
                         }
                     ],
                     "conditions": [

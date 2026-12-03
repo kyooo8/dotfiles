@@ -236,6 +236,9 @@ return {
 		scroll = {
 			enabled = true,
 		},
+		words = {
+			enabled = true,
+		},
 		zen = {},
 		styles = {
 			input = {

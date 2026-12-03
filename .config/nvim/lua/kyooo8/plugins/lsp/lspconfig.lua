@@ -65,6 +65,11 @@ return {
 				end, "Code Action Preview")
 				map("n", "cr", vim.lsp.buf.rename, "Rename Symbol")
 
+				vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+				map("n", "<leader>ih", function()
+					vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
+				end, "Toggle Inlay Hints")
+
 				map("n", "[d", vim.diagnostic.goto_prev, "Prev Diagnostic")
 				map("n", "]d", vim.diagnostic.goto_next, "Next Diagnostic")
 				map("n", "gl", vim.diagnostic.open_float, "Line Diagnostic")

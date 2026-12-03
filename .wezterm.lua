@@ -19,8 +19,9 @@ local TOGGLE_TEXT_BRIGHTNESS = 0.1
 local GREP_MATCH_COLOR = "1;35"
 
 config.color_scheme = "Catppuccin Mocha"
-config.font = wezterm.font_with_fallback({ "JetBrainsMonoNL Nerd Font Mono", "Cica" }, { weight = "Bold" })
-config.font_size = is_win and 9 or 11
+config.font = wezterm.font_with_fallback({ "Consolas", "Cica" }, { weight = "Bold" })
+config.font_size = is_win and 8 or 11
+config.line_height = 1.3
 config.use_ime = true
 config.set_environment_variables = {
 	GREP_COLOR = GREP_MATCH_COLOR,

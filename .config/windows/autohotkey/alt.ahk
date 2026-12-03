@@ -1,9 +1,9 @@
 ﻿#SingleInstance Force
 
-; 単体起動も可能。レイヤー中は配列を優先し、Hyper を横取りしない。
+; 単体起動も可能。レイヤー中は配列を優先する。
 BaseShortcutsAllowed() {
-    global layerState, hyperState
-    return !IsSet(layerState) || (layerState.Active = "" && hyperState.Active = "")
+    global layerState
+    return !IsSet(layerState) || layerState.Active = ""
 }
 
 #HotIf BaseShortcutsAllowed()

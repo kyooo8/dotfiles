@@ -5,15 +5,14 @@
 #Include ".\symbol-layer.ahk"
 #Include ".\number-layer.ahk"
 #Include ".\mouse-layer.ahk"
+#Include ".\external-keyboard.ahk"
 
 global layerState := HoldLayerState()
-global hyperState := HoldLayerState()
 global layerTap := ""
-global hyperTap := ""
 
 ; 未割り当てキーの監視用。抑制するホットキーは RunMappedKey で別途通知する。
 ; 常時監視するのはキーイベントのみ。入力文字列は収集しない。
-; 自分で送った記号や Hyper の修飾キーを単独押し判定に混ぜない。
+; 自分で送った記号を単独押し判定に混ぜない。
 global keyObserver := InputHook("V L0 I101")
 keyObserver.KeyOpt("{All}", "N")
 keyObserver.OnKeyDown := ObservePhysicalKey
@@ -22,10 +21,12 @@ keyObserver.Start()
 RegisterSymbolLayer(HoldLayerActive.Bind("symbol"))
 RegisterNumberLayer(HoldLayerActive.Bind("number"))
 RegisterMouseLayer(HoldLayerActive.Bind("mouse"))
-RegisterHoldKey(";", "number")
+RegisterHoldKey("RAlt", "number")
+RegisterHoldKey(";", "symbol")
 RegisterHoldKey("/", "symbol")
 RegisterHoldKey("RShift", "mouse")
 OnExit(ReleaseHeldInputs)
+StartExternalKeyboardWatch()
 
 HoldLayerActive(name, *) {
     global layerState
@@ -33,8 +34,9 @@ HoldLayerActive(name, *) {
 }
 
 HoldCanStart(key, *) {
-    global layerState
-    return layerState.Active = "" || layerState.Trigger = key
+    global layerState, externalKeyboard
+    ; 外付けキーボード接続中は新しく始めない。保持中のレイヤーは最後まで扱う。
+    return layerState.Trigger = key || (!externalKeyboard && layerState.Active = "")
 }
 
 HoldOwnsKey(key, *) {
@@ -60,13 +62,11 @@ TapSequence(key) {
 }
 
 StartHoldLayer(key, layer, *) {
-    global layerState, hyperState, layerTap
-    hyperState.Observe(key)
+    global layerState, layerTap
     if !layerState.Press(layer, key, A_TickCount)
         return
-    ; 短押しは元のキー（Mouse のみ Esc）、保持中はレイヤー。レイヤー利用後は送らない。
-    ; Hyper を F18 に移したため、Esc は Mouse の短押しで補う。
-    layerTap := TapSequence(layer = "mouse" ? "Esc" : key)
+    ; 短押しは元のキー（Mouse は Esc、Number は何も送らない）、保持中はレイヤー。レイヤー利用後は送らない。
+    layerTap := layer = "number" ? "" : TapSequence(layer = "mouse" ? "Esc" : key)
     if layer = "mouse"
         SetTimer(MouseLayerTick, 16)
 }
@@ -77,89 +77,43 @@ EndHoldLayer(key, *) {
     tap := layerState.Release(key, A_TickCount)
     if wasMouse
         StopMouseLayer()
-    if tap
+    if tap && layerTap != ""
         Send(layerTap)
 }
 
 ObservePhysicalKey(ih, vk, sc) {
-    global layerState, hyperState
-    for state in [layerState, hyperState] {
-        if state.Active != "" && sc != GetKeySC(state.Trigger)
-            state.Observe("other key")
-    }
+    global layerState
+    if layerState.Active != "" && sc != GetKeySC(layerState.Trigger)
+        layerState.Observe("other key")
 }
 
 ObserveMouse(*) {
-    global layerState, hyperState
+    global layerState
     layerState.Observe("mouse")
-    hyperState.Observe("mouse")
 }
 
-StartHyper(*) {
-    global hyperState, layerState, hyperTap
-    layerState.Observe("F18")
-    if !hyperState.Press("hyper", "F18", A_TickCount)
-        return
-    hyperTap := TapSequence("F18")
-    Send("{Blind}{LCtrl downR}{LAlt downR}{LShift downR}{LWin downR}")
-}
-
-ReleaseHyperModifiers() {
-    ; メニューやスタートを開かず、物理的に押している修飾キーは残す。
-    Send("{Blind}{vkE8}")
-    for key in ["LWin", "LShift", "LAlt", "LCtrl"]
-        if !GetKeyState(key, "P")
-            Send("{Blind}{" key " up}")
-}
-
-EndHyper(*) {
-    global hyperState, hyperTap
-    if hyperState.Active = ""
-        return
-    tap := hyperState.Release("F18", A_TickCount)
-    ReleaseHyperModifiers()
-    if tap
-        Send(hyperTap)
+ReleaseF18Ctrl(*) {
+    if !GetKeyState("LCtrl", "P")
+        Send("{Blind}{LCtrl up}")
 }
 
 ReleaseHeldInputs(*) {
-    global hyperState
     StopMouseLayer()
-    if hyperState.Active != ""
-        ReleaseHyperModifiers()
+    if GetKeyState("F18", "P")
+        ReleaseF18Ctrl()
 }
 
 ; [ → Backspace、' → Enter。Mouse ではそれぞれ戻る・進むボタン。
-#HotIf !HoldLayerActive("mouse")
+; 外付けキーボードは自前の BS / Enter を持つので変換しない。
+#HotIf !externalKeyboard && !HoldLayerActive("mouse")
 *[::RunMappedKey("[", Send.Bind("{Blind}{Backspace}"))
 *'::RunMappedKey("'", Send.Bind("{Blind}{Enter}"))
 #HotIf
 
-*F18::StartHyper()
-*F18 up::EndHyper()
-
-#HotIf hyperState.Active != ""
-; Hyper+Space は現在のキーボードレイアウトを変えず、IME の日本語/英数を切り替える。
-*Space::HyperSpaceSwitch()
-*Space up::return
-; 物理 up を通してから down を再送すると、その間に次の文字が届き得る。
-; Hyper 中は up 自体を止め、F18 解放時に ReleaseHyperModifiers が解放する。
-; down 側も定義し、up-only ホットキーが down まで奪うのを防ぐ。
-~*LCtrl::return
-~*LAlt::return
-~*LShift::return
-~*LWin::return
-*LCtrl up::return
-*LAlt up::return
-*LShift up::return
-*LWin up::return
-#HotIf
-
-HyperSpaceSwitch(*) {
-    ; IME_GET() は現在のフォーカス先の IME 状態を返す。
-    ; VK_IME_ON=0x16、VK_IME_OFF=0x1A。Win+Space は使わない。
-    Send(IME_GET() ? "{vk1A}" : "{vk16}")
-}
+; F18（CapsLock の位置）は左 Ctrl。単独押しでも F18 は送らない。
+; RunMappedKey を通し、レイヤーの単独押しを取り消す。
+*F18::RunMappedKey("F18", Send.Bind("{Blind}{LCtrl downR}"))
+*F18 up::ReleaseF18Ctrl()
 
 ; Karabiner の to_if_alone と同様、マウス操作も単独押しを取り消す。
 ~*LButton::ObserveMouse()

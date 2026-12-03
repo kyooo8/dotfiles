@@ -14,24 +14,18 @@ HoldLayer(name, key, tap) {
     global layer := name
     KeyWait key
     layer := ""
-    if A_PriorKey = GetKeyName(key) && A_TimeSinceThisHotkey < TAP_TIMEOUT
+    if tap != "" && A_PriorKey = GetKeyName(key) && A_TimeSinceThisHotkey < TAP_TIMEOUT
         Send "{Blind}" tap
 }
 
-; Hyper: 押下中 Ctrl+Alt+Shift+Win、単押しで F18
-*F18:: {
-    Send "{Blind}{Ctrl down}{Alt down}{Shift down}{LWin down}"
-    KeyWait "F18"
-    ; vkE8 を挟まないと Ctrl+Alt+Shift+Win 単体の離上で Office アプリが開く
-    Send "{Blind}{vkE8}{Ctrl up}{Alt up}{Shift up}{LWin up}"
-    if A_PriorKey = "F18" && A_TimeSinceThisHotkey < TAP_TIMEOUT
-        Send "{F18}"
-}
+; CapsLock の位置 (F18) は左 Ctrl のみ
+F18::LCtrl
 
 ; レイヤーキー。自レイヤー中も条件に含め、オートリピートが素の文字として漏れないようにする
 #HotIf layer = "" || layer = "number"
-*SC027::HoldLayer("number", "SC027", "{SC027}")
+*RAlt::HoldLayer("number", "RAlt", "")
 #HotIf layer = "" || layer = "symbol"
+*SC027::HoldLayer("symbol", "SC027", "{SC027}")
 *SC035::HoldLayer("symbol", "SC035", "{SC035}")
 #HotIf layer = "" || layer = "mouse"
 *RShift:: {
@@ -41,21 +35,22 @@ HoldLayer(name, key, tap) {
 }
 
 #HotIf layer = "number"
-q::Home
-w::Up
 e::End
-a::Left
-s::Down
-d::Right
-g::Delete
+a::Home
+d::Delete
+f::Right
+b::Left
+p::Up
+n::Down
 h::Backspace
-y::0
 u::7
 i::8
 o::9
 j::4
 k::5
 l::6
+SC027::0
+SC01A::Backspace
 m::1
 ,::2
 .::3
@@ -65,27 +60,27 @@ SC035::NumLock
 *q::SendText "'"
 *w::SendText "!"
 *e::SendText "="
-*r::SendText "%"
 *t::SendText "~"
 *u::SendText "_"
-*i::SendText "{"
-*o::SendText "}"
-*p::SendText "|"
+*i::SendText "|"
+*p::SendText "%"
 *a::SendText "@"
 *s::SendText "#"
 *d::SendText "$"
-*j::SendText "+"
-*k::SendText "("
-*l::SendText ")"
-*SC027::SendText "&"
+*f::SendText "("
+*g::SendText "{"
+*h::SendText "}"
+*j::SendText ")"
+*k::SendText "&"
+*l::SendText "\"
 *z::SendText "``"
 *x::SendText "*"
 *c::SendText "^"
 *v::SendText '"'
-*b::SendText "\"
+*b::SendText "["
+*n::SendText "]"
 *m::SendText "-"
-*,::SendText "["
-*.::SendText "]"
+*,::SendText "+"
 
 #HotIf layer = "mouse"
 i::LButton

@@ -1,26 +1,23 @@
 local wezterm = require("wezterm")
 local config = wezterm.config_builder()
-local mux = wezterm.mux
 local act = wezterm.action
 
-local is_mac = wezterm.target_triple:find("apple") ~= nil
 local is_win = wezterm.target_triple:find("windows") ~= nil
 local win_wsl_home = "/home/kyosu"
 
-local DEFAULT_OPACITY = 0.95
-local BLUR_ON = 5
-local BLUR_OFF = 0
-
-local WIN_BLUR_ON = "Acrylic"
-local WIN_BLUR_OFF = "Disable"
-
-local TOGGLE_OPACITY = 0
-local TOGGLE_TEXT_BRIGHTNESS = 0.1
+local TOGGLE_OPACITY = 0.3
+local TOGGLE_TEXT_BRIGHTNESS = 0.3
 local GREP_MATCH_COLOR = "1;35"
 
 config.color_scheme = "Catppuccin Mocha"
-config.font = wezterm.font_with_fallback({ "Consolas", "Cica" }, { weight = "Bold" })
-config.font_size = is_win and 8 or 11
+local fonts
+if is_win then
+	fonts = { "Consolas", "Cica" }
+else
+	fonts = { "Menlo", "Cica" }
+end
+config.font = wezterm.font_with_fallback(fonts)
+config.font_size = is_win and 8 or 10.5
 config.line_height = 1.3
 config.use_ime = true
 config.set_environment_variables = {
@@ -28,12 +25,7 @@ config.set_environment_variables = {
 	GREP_OPTIONS = "--color=auto",
 }
 
-config.window_background_opacity = DEFAULT_OPACITY
-if is_mac then
-	config.macos_window_background_blur = BLUR_ON
-end
 if is_win then
-	config.win32_system_backdrop = WIN_BLUR_ON
 	config.default_domain = "WSL:Ubuntu"
 end
 
@@ -50,21 +42,9 @@ wezterm.on("toggle-visual", function(window, _)
 	if toggled then
 		overrides.window_background_opacity = nil
 		overrides.foreground_text_hsb = nil
-		if is_mac then
-			overrides.macos_window_background_blur = nil
-		end
-		if is_win then
-			overrides.win32_system_backdrop = nil
-		end
 	else
 		overrides.window_background_opacity = TOGGLE_OPACITY
 		overrides.foreground_text_hsb = { hue = 1.0, saturation = 1.0, brightness = TOGGLE_TEXT_BRIGHTNESS }
-		if is_mac then
-			overrides.macos_window_background_blur = BLUR_OFF
-		end
-		if is_win then
-			overrides.win32_system_backdrop = WIN_BLUR_OFF
-		end
 	end
 
 	window:set_config_overrides(overrides)

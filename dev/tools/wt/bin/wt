@@ -2,10 +2,12 @@
 set -euo pipefail
 
 AGENTS_DIR="$HOME/dev/.worktrees"
+REVIEW_BASE_REF=refs/worktree/wt-review-base
 
 usage() {
   cat <<EOF
-Usage: wt hi <branch>            create/switch a worktree for this branch
+Usage: wt hi [--no-setup] <branch> create/switch a worktree and run configured setup
+       wt review <ref>            open a detached worktree for review (no setup)
        wt <name-or-branch>         move to this repository's worktree (requires shell-init)
        wt                          pick a worktree interactively (requires shell-init)
        wt bye <name-or-branch|.>   remove a worktree (. = current worktree)
@@ -49,13 +51,18 @@ resolve_agent_dir() {
   echo "${matches[0]}"
 }
 
+open_workspace_id() {
+  local target="$1"
+  herdr worktree list --cwd "$target" | jq -r --arg path "$target" '.result.worktrees[] | select(.path == $path) | .open_workspace_id // empty'
+}
+
 remove_worktree() {
   local target="$1"
   local name="$2"
 
   check_clean_and_pushed "$target" "$name"
   local workspace_id
-  workspace_id=$(herdr worktree list --cwd "$target" | jq -r --arg path "$target" '.result.worktrees[] | select(.path == $path) | .open_workspace_id // empty')
+  workspace_id=$(open_workspace_id "$target")
   if [ -n "$workspace_id" ]; then
     herdr worktree remove --workspace "$workspace_id"
   else
@@ -73,8 +80,15 @@ check_clean_and_pushed() {
     exit 1
   fi
 
-  local branch
+  local branch review_base
   branch=$(git -C "$dir" branch --show-current)
+  if review_base=$(git -C "$dir" rev-parse --verify -q "$REVIEW_BASE_REF"); then
+    if [ -n "$branch" ] || [ "$(git -C "$dir" rev-parse HEAD)" != "$review_base" ]; then
+      echo "ERROR: review '$name' is no longer detached at its original commit. Refusing to remove." >&2
+      exit 1
+    fi
+    return 0
+  fi
 
   if ! git -C "$dir" rev-parse --abbrev-ref "${branch}@{upstream}" >/dev/null 2>&1; then
     if [ -n "$(git -C "$dir" for-each-ref --contains=HEAD --format='%(refname)' refs/remotes)" ]; then
@@ -96,9 +110,26 @@ check_clean_and_pushed() {
   fi
 }
 
+setup_worktree() {
+  local source_dir="$1" target="$2" setup status=0
+  # Only a locally configured command can opt in; never read a hook from the branch.
+  setup=$(git -C "$source_dir" config --local --no-includes --get wt.setup) || status=$?
+  if [ "$status" -eq 1 ]; then return 0; fi # key not set
+  [ "$status" -eq 0 ] || return "$status"
+  [ -n "$setup" ] || return 0
+
+  echo "Running setup: $target" >&2
+  (cd -- "$target" && WT_SOURCE="$source_dir" bash -ec "$setup")
+}
+
 cmd_hi() {
-  local branch="${1:-}"
-  [ -n "$branch" ] || { usage >&2; exit 1; }
+  local run_setup=1
+  if [ "${1:-}" = --no-setup ]; then
+    run_setup=0
+    shift
+  fi
+  [ "$#" -eq 1 ] && [ -n "$1" ] || { usage >&2; return 1; }
+  local branch="$1"
 
   local repo_root
   repo_root=$(git rev-parse --show-toplevel)
@@ -114,7 +145,7 @@ cmd_hi() {
 
   if [ -d "$target" ]; then
     local workspace_id
-    workspace_id=$(herdr worktree list --cwd "$target" | jq -r --arg path "$target" '.result.worktrees[] | select(.path == $path) | .open_workspace_id // empty')
+    workspace_id=$(open_workspace_id "$target")
     if [ -z "$workspace_id" ]; then
       herdr worktree open --cwd "$repo_root" --path "$target" --label "$name"
       echo "Ready: $target"
@@ -145,6 +176,48 @@ cmd_hi() {
   # ルートにあるファイルを自動的に読み書きする(公式ドキュメントで確認済み)。
   [ -f "$repo_root/mise.toml" ] && cp "$repo_root/mise.toml" "$target/mise.toml"
 
+  if [ "$run_setup" -eq 1 ] && ! setup_worktree "$repo_root" "$target"; then
+    echo "ERROR: setup failed; worktree kept at '$target'." >&2
+    return 1
+  fi
+  echo "Ready: $target"
+}
+
+cmd_review() {
+  [ "$#" -eq 1 ] && [ -n "$1" ] || { usage >&2; return 1; }
+  local repo_root repo_common reponame commit name target workspace_id
+  repo_root=$(git rev-parse --show-toplevel) || return 1
+  repo_common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+  reponame=$(basename "$(dirname "$repo_common")")
+  commit=$(git rev-parse --verify --end-of-options "${1}^{commit}") || return 1
+  name="review-${commit:0:12}"
+  target="$AGENTS_DIR/$reponame/$name"
+
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    if [ ! -f "$target/.git" ] ||
+       [ "$(git -C "$target" rev-parse --path-format=absolute --git-common-dir)" != "$repo_common" ] ||
+       [ "$(git -C "$target" rev-parse --verify -q "$REVIEW_BASE_REF")" != "$commit" ] ||
+       [ "$(git -C "$target" rev-parse HEAD)" != "$commit" ] ||
+       [ -n "$(git -C "$target" branch --show-current)" ]; then
+      echo "ERROR: '$target' exists but is not a detached review at '$commit'. Refusing to replace." >&2
+      return 1
+    fi
+    workspace_id=$(open_workspace_id "$target") || return 1
+    if [ -n "$workspace_id" ]; then
+      echo "Ready: $target"
+      return 0
+    fi
+  else
+    mkdir -p "$AGENTS_DIR/$reponame" || return 1
+    git -C "$repo_root" worktree add --detach "$target" "$commit" || return 1
+    # Worktree-private ref: allow cleanup even when the reviewed commit isn't on a remote.
+    git -C "$target" update-ref "$REVIEW_BASE_REF" "$commit" || return 1
+  fi
+
+  if ! herdr worktree open --cwd "$repo_root" --path "$target" --label "$name"; then
+    echo "ERROR: could not open Herdr workspace; review kept at '$target'." >&2
+    return 1
+  fi
   echo "Ready: $target"
 }
 
@@ -184,10 +257,15 @@ agent_status_line() {
   repo=$(basename "$(dirname "$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null)")" 2>/dev/null || echo "?")
   branch=$(git -C "$dir" branch --show-current 2>/dev/null || echo "?")
   status=""
+  if git -C "$dir" show-ref --verify --quiet "$REVIEW_BASE_REF"; then
+    status=" [review]"
+  fi
   if [ -n "$(git -C "$dir" status --porcelain 2>/dev/null)" ]; then
     status="${status} [uncommitted]"
   fi
-  if git -C "$dir" rev-parse --abbrev-ref "${branch}@{upstream}" >/dev/null 2>&1; then
+  if [ -z "$branch" ]; then
+    branch=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null || echo "?")
+  elif git -C "$dir" rev-parse --abbrev-ref "${branch}@{upstream}" >/dev/null 2>&1; then
     local unpushed_count
     unpushed_count=$(git -C "$dir" log "@{upstream}..HEAD" --oneline 2>/dev/null | wc -l | tr -d ' ')
     [ "$unpushed_count" != "0" ] && status="${status} [unpushed:${unpushed_count}]"
@@ -244,7 +322,7 @@ wt() {
         command wt "$@"
       fi
       ;;
-    hi|list|shell-init|-h|--help|help) command wt "$@" ;;
+    hi|review|list|shell-init|-h|--help|help) command wt "$@" ;;
     '')
       local target
       target=$(command wt pick) || return
@@ -262,6 +340,7 @@ EOF
 
 case "${1:-}" in
   hi) shift; cmd_hi "$@" ;;
+  review) shift; cmd_review "$@" ;;
   bye) shift; cmd_bye "$@" ;;
   list) cmd_list ;;
   pick) cmd_pick ;;

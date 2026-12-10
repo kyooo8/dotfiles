@@ -16,8 +16,8 @@ if is_win then
 else
 	fonts = { "Menlo", "Cica" }
 end
-config.font = wezterm.font_with_fallback(fonts)
-config.font_size = is_win and 8 or 11
+config.font = wezterm.font_with_fallback(fonts, { weight = "Bold" })
+config.font_size = is_win and 8 or 12
 config.line_height = 1.3
 config.use_ime = true
 config.set_environment_variables = {

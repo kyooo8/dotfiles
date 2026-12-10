@@ -4,12 +4,30 @@ onboarding = false
 name = "catppuccin"
 auto_switch = false
 
-[ui]
-status_indicators = "dots"
-host_cursor = "auto"
+# 既定の active_row_bg は base(#1e1e2e) で、sidebar_bg の mantle(#181825) と
+# 6階調しか違わないため実質見えない。surface0 まで上げる。
+[theme.custom]
+active_row_bg = "#313244"
 
-[ui.toast]
-delivery = "herdr"
+[ui]
+status_indicators = "symbols"
+host_cursor = "auto"
+agent_panel_sort = "spaces"
+hide_tab_bar_when_single_tab = true
+sidebar_width = 32
+sidebar_max_width = 40
+
+[ui.sidebar.agents]
+rows = [
+  ["$num", "state_icon", "workspace"],
+  [{ token = "terminal_title_stripped", dim = true }],
+]
+
+[ui.sidebar.spaces]
+rows = [["state_icon","workspace"],["branch","git_status"]]
+
+[terminal]
+kitty_graphics = true
 
 [worktrees]
 directory = "~/dev/.worktrees"
@@ -24,5 +42,12 @@ focus_pane_up = "ctrl+k"
 focus_pane_right = "ctrl+l"
 previous_workspace = "ctrl+p"
 next_workspace = "ctrl+n"
-previous_agent = "prefix+k"
-next_agent = "prefix+j"
+previous_agent = "prefix+p"
+next_agent = "prefix+n"
+focus_agent = "prefix+1..9"
+switch_tab = ""
+
+[experimental]
+switch_ascii_input_source_in_prefix = true
+reveal_hidden_cursor_for_cjk_ime = true
+cjk_ime_agents = ["claude","codex"]

@@ -23,7 +23,8 @@
 [ghq]
   root = ~/dev
 
+# fetch は HTTPS、push だけ SSH にする（SSH 鍵がない新規マシンでも brew update 等の fetch が通るように）
 [url "git@github.com:"]
-  insteadOf = https://github.com/
+  pushInsteadOf = https://github.com/
 [alias]
 	clean-branch = !git fetch -p && git branch -vv | awk \"/: gone\\\\]/{print \\$1}\" | xargs -r git branch -D

@@ -11,6 +11,24 @@ if [ "$system_type" = "Linux" ]; then
   homebrew_core_remote="https://github.com/Homebrew/homebrew-core"
 fi
 
+# 最初に sudo の認証を済ませ、終了までキャッシュを維持する。
+# Homebrew のインストーラは NONINTERACTIVE=1 だと `sudo -n` で権限確認するため、
+# 事前に認証していないと "Insufficient permissions" で失敗する。
+if [ "$system_type" = "Darwin" ] && ! dseditgroup -o checkmember -m "$(id -un)" admin >/dev/null 2>&1; then
+  echo "[Error] $(id -un) は管理者(admin)ではないため Homebrew をインストールできません"
+  echo "        管理者権限を付与してから再実行してください"
+  exit 1
+fi
+echo "[Step] sudo のパスワードを入力してください"
+sudo -v
+while true; do
+  sudo -n true
+  sleep 50
+  kill -0 "$$" 2>/dev/null || exit
+done 2>/dev/null &
+sudo_keepalive_pid=$!
+trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
+
 run_with_homebrew_git_config() {
   (
     export HOMEBREW_BREW_GIT_REMOTE="$homebrew_brew_remote"
@@ -45,18 +63,12 @@ fix_homebrew_remote() {
   done
 }
 
-disable_github_https_to_ssh_rewrite() {
-  git config --global --unset-all url.git@github.com:.insteadOf "https://github.com/" 2>/dev/null || true
-  git config --global --unset-all url.ssh://git@github.com/.insteadOf "https://github.com/" 2>/dev/null || true
-}
-
 # Ubuntu/Debian では必須パッケージをインストールする。
 if [ "$system_type" = "Linux" ]; then
   echo "[Step] Linux の基本パッケージを更新しています"
   sudo apt update
   sudo apt install -y zsh git curl wget ca-certificates gnupg build-essential locales unzip tar gzip
   sudo locale-gen ja_JP.UTF-8
-  disable_github_https_to_ssh_rewrite
 fi
 
 # Homebrew/Linuxbrew がなければインストールする。

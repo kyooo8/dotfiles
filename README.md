@@ -7,6 +7,12 @@ macOSとUbuntu用の個人的な開発環境設定ファイル集です。
 
 ## インストール
 
+macOS では事前に Command Line Tools をインストールしておく（未インストールだと最初の `git` 実行で止まる）：
+
+```bash
+xcode-select --install
+```
+
 このインストールスクリプトを実行：
 
 ```bash
@@ -15,13 +21,10 @@ macOSとUbuntu用の個人的な開発環境設定ファイル集です。
 
 macOS / Ubuntu の両方で zsh へのシェル切り替えまで自動化されます。`chsh` がパスワード入力を求めることがあるため、完了後はログアウト／ログイン（またはターミナルを再起動）して新しい zsh が有効になっているか確認してください。
 
+- 開始直後に sudo のパスワードを1回聞かれます。macOS では管理者(admin)ユーザーである必要があります。
+- `/Applications` に既に同じアプリがある場合（会社支給の Mac に入っている Notion など）、その cask だけ `brew bundle` が失敗することがあります。アプリ自体は使えるので無視して構いません。
+
 ## スクリプトが終了したら以下を実行
-
-- `.gitconfig`を復元（bootstrap実行中に`insteadOf`設定が一時的に解除されるため）
-
-    ```bash
-    yadm restore ~/.gitconfig
-    ```
 
 - Gitのユーザー情報を設定
 
@@ -33,9 +36,18 @@ macOS / Ubuntu の両方で zsh へのシェル切り替えまで自動化され
 
     ```bash
     mkdir -p ~/dev/vendor
-    git clone git@github.com:junegunn/fzf-git.sh.git ~/dev/vendor/fzf-git.sh
-    git clone git@github.com:catppuccin/delta.git ~/dev/vendor/catppuccin-delta
+    git clone https://github.com/junegunn/fzf-git.sh.git ~/dev/vendor/fzf-git.sh
+    git clone https://github.com/catppuccin/delta.git ~/dev/vendor/catppuccin-delta
     ```
+
+- GitHub へ push できるように SSH 鍵を作成して登録（`.gitconfig` で push だけ SSH に書き換えているため、鍵がないと push に失敗する）
+
+    ```bash
+    ssh-keygen -t ed25519
+    gh auth login
+    ```
+
+    `gh auth login` で SSH を選ぶと公開鍵をアップロードできます。
 
 - mise管理のツールをインストール
     ```bash

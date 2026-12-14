@@ -36,7 +36,6 @@ return {
 			"marksman",
 			"biome",
 			"ruby_lsp",
-			"rubocop",
 		})
 
 		vim.api.nvim_create_autocmd("LspAttach", {

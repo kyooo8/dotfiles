@@ -1,0 +1,56 @@
+/* Catppuccin Mocha for Vivify. Loaded after Vivify's colors.css, so this
+ * plain :root also wins over its prefers-color-scheme: light block. */
+:root {
+    --bg-primary: #1e1e2e; /* base */
+    --bg-secondary: #181825; /* mantle */
+    --bg-tertiary: #313244; /* surface0 */
+    --bg-code: #181825; /* mantle */
+    --bg-mark: #f9e2af; /* yellow */
+
+    --text-primary: #cdd6f4; /* text */
+    --text-secondary: #a6adc8; /* subtext0 */
+    --text-tertiary: #bac2de; /* subtext1 */
+    --text-link: #89b4fa; /* blue */
+    --text-mark: #1e1e2e; /* base */
+
+    --border-regular: #45475a; /* surface1 */
+    --border-muted: #313244; /* surface0 */
+
+    --icon-directory: #89b4fa;
+    --icon-file: #a6adc8;
+    --icon-chevron: #7f849c;
+
+    --syntax-text: #cdd6f4;
+    --syntax-keyword: #cba6f7; /* mauve */
+    --syntax-entity: #89b4fa; /* blue */
+    --syntax-constant: #fab387; /* peach */
+    --syntax-string: #a6e3a1; /* green */
+    --syntax-symbol: #f2cdcd; /* flamingo */
+    --syntax-comment: #9399b2; /* overlay2 */
+    --syntax-entity-tag: #b4befe; /* lavender */
+    --syntax-storage-modifier-import: #cdd6f4;
+
+    --syntax-markup-heading: #89b4fa;
+    --syntax-markup-list: #94e2d5; /* teal */
+    --syntax-markup-italic: #cdd6f4;
+    --syntax-markup-bold: #cdd6f4;
+    --syntax-markup-inserted-fg: #a6e3a1;
+    --syntax-markup-inserted-bg: #2b3b33;
+    --syntax-markup-deleted-fg: #f38ba8;
+    --syntax-markup-deleted-bg: #43293a;
+
+    --alert-note: #89b4fa; /* blue */
+    --alert-tip: #a6e3a1; /* green */
+    --alert-important: #cba6f7; /* mauve */
+    --alert-warning: #f9e2af; /* yellow */
+    --alert-caution: #f38ba8; /* red */
+    --fallback-alert: var(--alert-note);
+}
+
+/* same per-level colors as catppuccin.nvim's markdown headings (rainbow1-6) */
+h1 { color: #f38ba8; } /* red */
+h2 { color: #fab387; } /* peach */
+h3 { color: #f9e2af; } /* yellow */
+h4 { color: #a6e3a1; } /* green */
+h5 { color: #74c7ec; } /* sapphire */
+h6 { color: #b4befe; } /* lavender */

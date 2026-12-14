@@ -47,12 +47,17 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "markdown",
-	callback = function()
-		-- required for obsidian.nvim to conceal wikilink brackets ([[note|Label]] -> Label)
+	callback = function(event)
+		-- required for obsidian.nvim to conceal wikilink brackets ([[note|Label]] -> Label);
+		-- only inside the vault so plain md keeps link URLs visible
+		local vault = vim.fn.expand("~/dev/kyooo8/obsidian-vault") .. "/"
+		if not vim.startswith(vim.api.nvim_buf_get_name(event.buf), vault) then
+			return
+		end
 		vim.opt_local.conceallevel = 2
 		vim.opt_local.concealcursor = "nc"
 	end,
-	desc = "Conceal markup for obsidian.nvim wikilinks",
+	desc = "Conceal markup for obsidian.nvim wikilinks (vault only)",
 })
 
 do

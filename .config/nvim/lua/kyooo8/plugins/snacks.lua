@@ -171,6 +171,13 @@ return {
 		},
 		{ "<leader>fT", todos_in_selected_dir, desc = "Find todos in selected dir" },
 		{
+			"<leader>fk",
+			function()
+				require("kyooo8.cheatsheet").open()
+			end,
+			desc = "Cheatsheet (surround / motion)",
+		},
+		{
 			"<leader>fd",
 			function()
 				Snacks.picker.lsp_symbols()

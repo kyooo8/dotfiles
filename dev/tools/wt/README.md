@@ -47,12 +47,9 @@ herdrの表示ラベルには変換後のブランチ名（例: `feature_foo`）
 
 `wt hi` は次の順で動く。
 
-1. `~/dev/.worktrees/<リポジトリ名>/<ブランチ名>` が既にあり、Herdr で開かれていなければ、そのworktreeをそのまま開いて終了する（未コミットの変更・未pushのコミットも保持する）
-2. 作成・作り直しの前に、対応するリモート追跡ブランチがあれば、取得済みの情報でローカルブランチを作成・更新する。分岐している場合や、チェックアウト中で更新できない場合はエラーになる
-3. 既存のworktreeを作り直す場合、未コミットの変更・未pushのコミットがないか確認する
-   - どちらかあれば**削除を拒否して終了**する（取り返しのつかない削除を防ぐ）
-   - upstream がなくても、HEAD がリモート追跡ブランチに含まれる場合や、設定済みの upstream が `[gone]` の場合は削除できる
-4. worktreeを作成した場合、`wt hi` を実行したチェックアウトの `mise.toml` をコピーし、設定があればセットアップを実行する（`.claude/settings.local.json` はworktreeでもメインチェックアウトのものを自動で見るのでコピー不要）
+1. `~/dev/.worktrees/<リポジトリ名>/<ブランチ名>` が既にあれば、そのworktreeをそのまま開いて終了する。Herdr で開かれていればその workspace にフォーカスし、開かれていなければ開く（どちらも未コミットの変更・未pushのコミットを保持する）
+2. 作成の前に、対応するリモート追跡ブランチがあれば、取得済みの情報でローカルブランチを作成・更新する。分岐している場合や、チェックアウト中で更新できない場合はエラーになる
+3. worktreeを作成した場合、`wt hi` を実行したチェックアウトの `mise.toml` をコピーし、設定があればセットアップを実行する（`.claude/settings.local.json` はworktreeでもメインチェックアウトのものを自動で見るのでコピー不要）
 
 ## レビュー用の worktree
 
@@ -78,7 +75,7 @@ git config --local wt.setup 'pnpm install --frozen-lockfile'
 git config --local wt.setup 'mise install'
 ```
 
-`wt hi` がworktreeを作成・作り直したときだけ、新しいworktreeを作業ディレクトリにして Bash で実行する。既存worktreeをそのまま開き直すだけなら実行しない。`WT_SOURCE` は `wt hi` を呼んだ側のチェックアウトのルート。依存関係がコピー元と同じだとわかっている場合は、インストールの代わりに次のようにコピーすることもできる。
+`wt hi` がworktreeを作成したときだけ、新しいworktreeを作業ディレクトリにして Bash で実行する。既存worktreeをそのまま開き直すだけなら実行しない。`WT_SOURCE` は `wt hi` を呼んだ側のチェックアウトのルート。依存関係がコピー元と同じだとわかっている場合は、インストールの代わりに次のようにコピーすることもできる。
 
 ```sh
 git config --local wt.setup 'cp -R "$WT_SOURCE/node_modules" ./node_modules'

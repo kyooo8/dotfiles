@@ -146,11 +146,13 @@ cmd_hi() {
   if [ -d "$target" ]; then
     local workspace_id
     workspace_id=$(open_workspace_id "$target")
-    if [ -z "$workspace_id" ]; then
+    if [ -n "$workspace_id" ]; then
+      herdr workspace focus "$workspace_id"
+    else
       herdr worktree open --cwd "$repo_root" --path "$target" --label "$name"
-      echo "Ready: $target"
-      return
     fi
+    echo "Ready: $target"
+    return
   fi
 
   local remote_ref
@@ -168,7 +170,6 @@ cmd_hi() {
   fi
 
   mkdir -p "$AGENTS_DIR/$reponame"
-  [ -d "$target" ] && remove_worktree "$target" "$name"
 
   herdr worktree create --branch "$branch" --cwd "$repo_root" --path "$target" --label "$name"
 

@@ -28,6 +28,10 @@ herdr() {
       [ "$7" = --label ] && [ "$8" = feat_foo ]
       touch "$tmp/opened"
       ;;
+    'workspace focus')
+      [ "$#" -eq 3 ] && [ "$3" = workspace-test ]
+      touch "$tmp/focused"
+      ;;
     *) echo "unexpected herdr operation: $1 $2" >&2; return 1 ;;
   esac
 }
@@ -35,12 +39,11 @@ cd "$tmp/repo with spaces"
 cmd_hi feat/foo
 [ -f "$tmp/opened" ]
 [ "$(cat "$target/uncommitted")" = 'keep me' ]
-# An already-open worktree retains the existing safety checks.
+# An already-open worktree is focused as-is, keeping uncommitted changes.
 mock_workspace_id='"workspace-test"'
 rm "$tmp/opened"
-if (cmd_hi feat/foo) > "$tmp/output" 2>&1; then
-  echo 'unexpected success for an open, dirty worktree' >&2; exit 1
-fi
+cmd_hi feat/foo
+[ -f "$tmp/focused" ]
 [ ! -f "$tmp/opened" ]
-[ -f "$target/uncommitted" ]
+[ "$(cat "$target/uncommitted")" = 'keep me' ]
 echo 'hi reopen tests passed'

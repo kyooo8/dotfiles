@@ -62,6 +62,17 @@ fi
 # Homebrew/Linuxbrew がなければインストールする。
 if ! command -v brew >/dev/null 2>&1; then
   echo "[Step] Homebrew をインストールしています"
+  if [ "$system_type" = "Darwin" ]; then
+    # NONINTERACTIVE=1 だとインストーラは `sudo -n` で権限確認するため、
+    # 事前にパスワードを入力して sudo の認証をキャッシュしておく。
+    if ! dseditgroup -o checkmember -m "$(id -un)" admin >/dev/null 2>&1; then
+      echo "[Error] $(id -un) は管理者(admin)ではないため /opt/homebrew に Homebrew をインストールできません"
+      echo "        管理者権限を付与してから再実行してください: yadm bootstrap"
+      exit 1
+    fi
+    echo "[Step] sudo のパスワードを入力してください（Homebrew のインストールに必要）"
+    sudo -v
+  fi
   fix_homebrew_remote
   run_with_homebrew_git_config env NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fix_homebrew_remote

@@ -1,0 +1,18 @@
+{
+  "name": "local-review",
+  "version": "0.1.0",
+  "description": "Review a local git diff in your terminal and copy feedback for an AI agent.",
+  "type": "module",
+  "bin": {
+    "local-review": "./bin/local-review.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/local-review.mjs",
+    "test": "node --test",
+    "test:nvim": "nvim --headless -u NONE --cmd 'set rtp+=.' -l test/nvim_test.lua"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

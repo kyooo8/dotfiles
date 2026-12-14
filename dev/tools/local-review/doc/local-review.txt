@@ -1,0 +1,42 @@
+*local-review.txt*  Review local Git changes in Neovim
+
+==============================================================================
+INTRODUCTION                                              *local-review*
+
+local-review opens a two-pane review UI for changes in the current Git working
+tree. The left pane lists changed files. The right pane shows one unified diff.
+Comments stay in memory and can be copied as Markdown. The plugin never changes
+files, creates commits, or sends data to an AI service.
+
+==============================================================================
+COMMANDS                                            *local-review-commands*
+
+:LocalReview
+    Open the review UI for the current Git repository.
+
+:LocalReviewCopy
+    Copy every review comment to the unnamed and system clipboard registers.
+
+==============================================================================
+MAPPINGS                                            *local-review-mappings*
+
+File list:
+    <CR>    Open the selected file.
+    m       Toggle the Viewed marker.
+    <Tab>   Move to the diff pane.
+    r       Reload the Git diff.
+    q       Close the review tab.
+
+Diff:
+    c       Add or edit a comment. Works with a Visual selection.
+    x       Delete the comment under the cursor.
+    gy      Copy all comments as Markdown.
+    u       Cycle context through 3, 10, 30, and all lines.
+    <Tab>   Move to the file list.
+    r       Reload the Git diff.
+    q       Close the review tab.
+
+The diff buffer contains code without diff markers. Line numbers and +/- signs
+are virtual text, so standard Visual mode and y copy only source code.
+
+vim:tw=78:ts=8:noet:ft=help:norl:

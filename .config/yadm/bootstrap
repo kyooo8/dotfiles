@@ -130,7 +130,7 @@ fi
 if [ -z "$repo" ]; then
   script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
   repo=$(cd "${script_dir}/../.." && pwd)
-  echo "[Warn] yadm でリポジトリを特定できないため ${repo} を使用します"
+  echo "[Info] yadm でリポジトリを特定できないため ${repo} を使用します"
 fi
 cd "$repo"
 

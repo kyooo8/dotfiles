@@ -16,7 +16,7 @@ return {
 		workspaces = {
 			{
 				name = "vault",
-				path = "~/dev/obsidian-vault",
+				path = "~/dev/kyooo8/obsidian-vault",
 			},
 		},
 		picker = {

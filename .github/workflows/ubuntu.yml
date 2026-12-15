@@ -10,16 +10,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # ランナーに入っている Linuxbrew を削除し、bootstrap のインストール処理を必ず通す。
+      - name: Remove preinstalled Homebrew
+        run: |
+          sudo rm -rf /home/linuxbrew
+
+      # push されたブランチの内容をテストするため、main ではなくそのブランチを clone する。
       - name: Install yadm and clone dotfiles
         run: |
-          git config --global --unset-all url.git@github.com:.insteadOf || true
-          export HOMEBREW_BREW_GIT_REMOTE="https://github.com/Homebrew/brew"
-          export HOMEBREW_CORE_GIT_REMOTE="https://github.com/Homebrew/homebrew-core"
           mkdir -p "$HOME/bin"
           curl -fsSL https://github.com/yadm-dev/yadm/raw/master/yadm -o "$HOME/bin/yadm"
           chmod +x "$HOME/bin/yadm"
           export PATH="$HOME/bin:$PATH"
-          yadm clone https://github.com/kyooo8/dotfiles.git --bootstrap
+          yadm clone -b "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" --bootstrap
+
+      - name: Install mise tools
+        env:
+          MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          mise install
 
       - name: Check Neovim setup
         run: |

@@ -11,12 +11,34 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # ランナーには Homebrew が最初から入っているため、そのままだと bootstrap の
+      # Homebrew インストール処理（sudo、brew update など）を一度も通らない。
+      # 新しい Mac に近づけるため、先に削除しておく。
+      - name: Remove preinstalled Homebrew
+        run: |
+          NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
+          sudo rm -rf /opt/homebrew /usr/local/Homebrew
+          if command -v brew; then
+            echo "Homebrew が残っています"
+            exit 1
+          fi
+
+      # push されたブランチの内容をテストするため、main ではなくそのブランチを clone する。
       - name: Install yadm and clone dotfiles
         run: |
-          curl -fsSL https://github.com/yadm-dev/yadm/raw/master/yadm -o /usr/local/bin/yadm
-          chmod +x /usr/local/bin/yadm
-          yadm clone https://github.com/kyooo8/dotfiles.git --bootstrap
+          sudo mkdir -p /usr/local/bin
+          sudo curl -fsSL https://github.com/yadm-dev/yadm/raw/master/yadm -o /usr/local/bin/yadm
+          sudo chmod +x /usr/local/bin/yadm
+          yadm clone -b "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" --bootstrap
+
+      - name: Install mise tools
+        env:
+          MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          eval "$(/opt/homebrew/bin/brew shellenv)"
+          mise install
 
       - name: Check Neovim setup
         run: |
+          eval "$(/opt/homebrew/bin/brew shellenv)"
           nvim --headless "+Lazy! sync" +Lazy! health +qa

@@ -198,14 +198,14 @@ else
   echo "[Warn] mise が見つからないため mise install をスキップします"
 fi
 
-# GitHub にログインし、push 用の SSH 鍵を登録する（.gitconfig で push だけ SSH にしているため）。
-# gh が SSH 鍵の作成とアップロードまで案内する。
+# GitHub にログインし、git の HTTPS 認証にも gh の認証情報を使うようにする。
+# SSH を使いたい環境（会社など）は ~/.gitconfig.local で insteadOf を設定する。
 if [ "$interactive" = true ] && command -v gh >/dev/null 2>&1; then
   if gh auth status >/dev/null 2>&1; then
     echo "[Info] GitHub にはログイン済みです"
   else
-    echo "[Step] GitHub にログインします（SSH を選び、鍵の作成とアップロードに進んでください）"
-    gh auth login --git-protocol ssh --web || echo "[Warn] GitHub へのログインに失敗しました。あとで gh auth login を実行してください"
+    echo "[Step] GitHub にログインします（ブラウザで認証してください）"
+    gh auth login --git-protocol https --web || echo "[Warn] GitHub へのログインに失敗しました。あとで gh auth login を実行してください"
   fi
 fi
 

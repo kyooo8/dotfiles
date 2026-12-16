@@ -17,7 +17,14 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/kyooo8/dotfiles/main/.co
 
 1. **最初**: sudo のパスワード（macOS では管理者(admin)ユーザーである必要があります）
 2. **最初**: Git の `user.name` と `user.email`（設定済みなら聞かれません）
-3. **最後**: GitHub へのログイン（ブラウザで認証します。SSH を選ぶと、push 用の SSH 鍵の作成とアップロードまで案内されます）
+3. **最後**: GitHub へのログイン（ブラウザで認証します。git の push も HTTPS でこの認証情報を使います）
+
+SSH で push したい環境（会社など）では、`~/.gitconfig.local` に次を書いてください：
+
+```gitconfig
+[url "git@github.com:"]
+  insteadOf = https://github.com/
+```
 
 スクリプトがやること：
 

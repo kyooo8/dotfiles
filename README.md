@@ -7,11 +7,19 @@ macOSとUbuntu用の個人的な開発環境設定ファイル集です。
 
 ## インストール
 
-macOS では事前に Command Line Tools をインストールしておく（未インストールだと最初の `git` 実行で止まる）：
+yadm は bootstrap より前に `git clone` するため、事前に git を用意しておく（無いと `git: command not found` で止まる）。
 
-```bash
-xcode-select --install
-```
+- macOS: Command Line Tools をインストール
+
+    ```bash
+    xcode-select --install
+    ```
+
+- Ubuntu（OrbStack などで作ったばかりのマシンを含む）: git と curl をインストール
+
+    ```bash
+    sudo apt update && sudo apt install -y git curl
+    ```
 
 このインストールスクリプトを実行：
 

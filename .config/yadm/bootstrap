@@ -29,6 +29,20 @@ done 2>/dev/null &
 sudo_keepalive_pid=$!
 trap 'kill "$sudo_keepalive_pid" 2>/dev/null || true' EXIT
 
+# 端末から実行されているか（CI などでは対話的な手順を飛ばす）。
+interactive=false
+if [ -t 0 ] && [ -t 1 ]; then
+  interactive=true
+fi
+
+# 入力が必要なものは最初にまとめて聞き、あとは放置できるようにする。
+if [ "$interactive" = true ]; then
+  echo "[Step] Git のユーザー情報を設定しています"
+  "$HOME/.config/yadm/setup-gitconfig-local"
+else
+  echo "[Info] 端末ではないため Git のユーザー情報の設定をスキップします"
+fi
+
 run_with_homebrew_git_config() {
   (
     export HOMEBREW_BREW_GIT_REMOTE="$homebrew_brew_remote"
@@ -135,9 +149,55 @@ fi
 cd "$repo"
 
 brewfile="$repo/.homebrew/Brewfile"
+brew_bundle_failed=false
 if [ -f "$brewfile" ]; then
   echo "[Step] brew bundle を実行しています"
-  run_with_homebrew_git_config brew bundle --file "$brewfile"
+  # 一部のパッケージが失敗しても（既存アプリとの衝突など）残りの手順は続け、最後に失敗として報告する。
+  if ! run_with_homebrew_git_config brew bundle --file "$brewfile"; then
+    brew_bundle_failed=true
+    echo "[Warn] brew bundle で失敗したパッケージがあります。残りの手順を続けます"
+  fi
 else
   echo "[Info] $brewfile が見つかりません"
 fi
+
+# .gitconfig と .zshrc が参照している vendor リポジトリを clone する。
+echo "[Step] vendor リポジトリを用意しています"
+vendor_dir="$HOME/dev/vendor"
+mkdir -p "$vendor_dir"
+clone_vendor() {
+  local url=$1 dest=$2
+  if [ -d "$dest/.git" ]; then
+    git -C "$dest" pull --ff-only --quiet || echo "[Warn] $dest の更新に失敗しました"
+  else
+    git clone --quiet "$url" "$dest"
+  fi
+}
+clone_vendor https://github.com/junegunn/fzf-git.sh.git "$vendor_dir/fzf-git.sh"
+clone_vendor https://github.com/catppuccin/delta.git "$vendor_dir/catppuccin-delta"
+
+# mise で管理しているツールをインストールする。
+if command -v mise >/dev/null 2>&1; then
+  echo "[Step] mise install を実行しています"
+  mise install
+else
+  echo "[Warn] mise が見つからないため mise install をスキップします"
+fi
+
+# GitHub にログインし、push 用の SSH 鍵を登録する（.gitconfig で push だけ SSH にしているため）。
+# gh が SSH 鍵の作成とアップロードまで案内する。
+if [ "$interactive" = true ] && command -v gh >/dev/null 2>&1; then
+  if gh auth status >/dev/null 2>&1; then
+    echo "[Info] GitHub にはログイン済みです"
+  else
+    echo "[Step] GitHub にログインします（SSH を選び、鍵の作成とアップロードに進んでください）"
+    gh auth login --git-protocol ssh --web || echo "[Warn] GitHub へのログインに失敗しました。あとで gh auth login を実行してください"
+  fi
+fi
+
+if [ "$brew_bundle_failed" = true ]; then
+  echo "[Warn] セットアップは完了しましたが、brew bundle で失敗したパッケージがあります（上のログを確認してください）"
+  echo "       /Applications に既にあるアプリ（会社支給の Notion など）が原因なら無視して構いません"
+  exit 1
+fi
+echo "[Done] セットアップが完了しました"

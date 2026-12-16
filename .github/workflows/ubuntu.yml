@@ -17,18 +17,20 @@ jobs:
 
       # push されたブランチの内容をテストするため、main ではなくそのブランチを clone する。
       - name: Install dotfiles
+        env:
+          MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: DOTFILES_BRANCH="$GITHUB_REF_NAME" bash .config/yadm/install.sh
 
       # 途中で失敗して再実行したときと同じ経路（clone 済み → bootstrap）を確認する。
       - name: Re-run install script
-        run: bash .config/yadm/install.sh
-
-      - name: Install mise tools
         env:
           MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .config/yadm/install.sh
+
+      - name: Check vendor repositories
         run: |
-          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          mise install
+          test -f ~/dev/vendor/fzf-git.sh/fzf-git.sh
+          test -f ~/dev/vendor/catppuccin-delta/catppuccin.gitconfig
 
       - name: Check Neovim setup
         run: |

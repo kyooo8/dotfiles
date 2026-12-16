@@ -18,9 +18,11 @@ case "$(uname -s)" in
   Darwin)
     if ! xcode-select -p >/dev/null 2>&1; then
       echo "[Step] Command Line Tools をインストールします"
-      echo "       表示されたダイアログでインストールを完了してから、このコマンドを再実行してください"
+      echo "       表示されたダイアログでインストールを進めてください。完了すると自動で続きを実行します"
       xcode-select --install || true
-      exit 1
+      until xcode-select -p >/dev/null 2>&1; do
+        sleep 5
+      done
     fi
     ;;
   Linux)
@@ -53,4 +55,10 @@ else
   else
     yadm clone "$repo_url" --bootstrap
   fi
+fi
+
+# 新しい設定を読み込んだ zsh に切り替える。
+if [ -t 0 ] && [ -t 1 ] && command -v zsh >/dev/null 2>&1; then
+  echo "[Info] 新しい設定で zsh を起動します"
+  exec zsh -l
 fi

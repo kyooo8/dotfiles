@@ -7,25 +7,16 @@ macOSとUbuntu用の個人的な開発環境設定ファイル集です。
 
 ## インストール
 
-yadm は bootstrap より前に `git clone` するため、事前に git を用意しておく（無いと `git: command not found` で止まる）。
-
-- macOS: Command Line Tools をインストール
-
-    ```bash
-    xcode-select --install
-    ```
-
-- Ubuntu（OrbStack などで作ったばかりのマシンを含む）: git と curl をインストール
-
-    ```bash
-    sudo apt update && sudo apt install -y git curl
-    ```
-
-このインストールスクリプトを実行：
+インストールスクリプトを実行：
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/yadm-dev/yadm/master/yadm)" -- clone https://github.com/kyooo8/dotfiles.git --bootstrap
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/kyooo8/dotfiles/main/.config/yadm/install.sh)"
 ```
+
+**途中で失敗したら、同じコマンドをもう一度実行してください。** clone 済みなら最新を取得して bootstrap だけをやり直します。
+
+- macOS で Command Line Tools が入っていない場合は、インストールのダイアログを出して止まります。インストールが終わったら同じコマンドを再実行してください。
+- Ubuntu で git が入っていない場合は、apt で自動的にインストールします（curl は事前に必要です: `sudo apt update && sudo apt install -y curl`）。
 
 macOS / Ubuntu の両方で zsh へのシェル切り替えまで自動化されます。`chsh` がパスワード入力を求めることがあるため、完了後はログアウト／ログイン（またはターミナルを再起動）して新しい zsh が有効になっているか確認してください。
 

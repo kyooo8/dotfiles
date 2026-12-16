@@ -24,12 +24,12 @@ jobs:
           fi
 
       # push されたブランチの内容をテストするため、main ではなくそのブランチを clone する。
-      - name: Install yadm and clone dotfiles
-        run: |
-          sudo mkdir -p /usr/local/bin
-          sudo curl -fsSL https://github.com/yadm-dev/yadm/raw/master/yadm -o /usr/local/bin/yadm
-          sudo chmod +x /usr/local/bin/yadm
-          yadm clone -b "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" --bootstrap
+      - name: Install dotfiles
+        run: DOTFILES_BRANCH="$GITHUB_REF_NAME" bash .config/yadm/install.sh
+
+      # 途中で失敗して再実行したときと同じ経路（clone 済み → bootstrap）を確認する。
+      - name: Re-run install script
+        run: bash .config/yadm/install.sh
 
       - name: Install mise tools
         env:

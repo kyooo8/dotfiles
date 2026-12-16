@@ -7,60 +7,30 @@ macOSとUbuntu用の個人的な開発環境設定ファイル集です。
 
 ## インストール
 
-yadm は bootstrap より前に `git clone` するため、事前に git を用意しておく（無いと `git: command not found` で止まる）。
-
-- macOS: Command Line Tools をインストール
-
-    ```bash
-    xcode-select --install
-    ```
-
-- Ubuntu（OrbStack などで作ったばかりのマシンを含む）: git と curl をインストール
-
-    ```bash
-    sudo apt update && sudo apt install -y git curl
-    ```
-
-このインストールスクリプトを実行：
+次のコマンドを1つ実行するだけで、セットアップが最後まで進みます：
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/yadm-dev/yadm/master/yadm)" -- clone https://github.com/kyooo8/dotfiles.git --bootstrap
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/kyooo8/dotfiles/main/.config/yadm/install.sh)"
 ```
 
-macOS / Ubuntu の両方で zsh へのシェル切り替えまで自動化されます。`chsh` がパスワード入力を求めることがあるため、完了後はログアウト／ログイン（またはターミナルを再起動）して新しい zsh が有効になっているか確認してください。
+入力を求められるのは次のときだけです。最初の2つに答えたあとは、GitHub へのログインまで放置して構いません。
 
-- 開始直後に sudo のパスワードを1回聞かれます。macOS では管理者(admin)ユーザーである必要があります。
-- `/Applications` に既に同じアプリがある場合（会社支給の Mac に入っている Notion など）、その cask だけ `brew bundle` が失敗することがあります。アプリ自体は使えるので無視して構いません。
+1. **最初**: sudo のパスワード（macOS では管理者(admin)ユーザーである必要があります）
+2. **最初**: Git の `user.name` と `user.email`（設定済みなら聞かれません）
+3. **最後**: GitHub へのログイン（ブラウザで認証します。SSH を選ぶと、push 用の SSH 鍵の作成とアップロードまで案内されます）
 
-## スクリプトが終了したら以下を実行
+スクリプトがやること：
 
-- Gitのユーザー情報を設定
+- macOS: Command Line Tools がなければインストールのダイアログを出し、完了を待って続きを実行します
+- Ubuntu: git がなければ apt でインストールします（curl は事前に必要です: `sudo apt update && sudo apt install -y curl`）
+- dotfiles を clone し、Homebrew と Brewfile のパッケージをインストールします
+- `~/dev/vendor/` に vendor リポジトリ（fzf-git.sh、catppuccin/delta）を clone します
+- `mise install` で mise 管理のツールをインストールします
+- 最後に新しい設定を読み込んだ zsh を起動します
 
-    ```bash
-    ~/.config/yadm/setup-gitconfig-local
-    ```
+**途中で失敗したら、同じコマンドをもう一度実行してください。** clone 済みなら最新を取得して、続きをやり直します。
 
-- vendorリポジトリを`~/dev/vendor/`にclone（`.gitconfig`と`.zshrc`が参照している）
-
-    ```bash
-    mkdir -p ~/dev/vendor
-    git clone https://github.com/junegunn/fzf-git.sh.git ~/dev/vendor/fzf-git.sh
-    git clone https://github.com/catppuccin/delta.git ~/dev/vendor/catppuccin-delta
-    ```
-
-- GitHub へ push できるように SSH 鍵を作成して登録（`.gitconfig` で push だけ SSH に書き換えているため、鍵がないと push に失敗する）
-
-    ```bash
-    ssh-keygen -t ed25519
-    gh auth login
-    ```
-
-    `gh auth login` で SSH を選ぶと公開鍵をアップロードできます。
-
-- mise管理のツールをインストール
-    ```bash
-    mise install
-    ```
+- `/Applications` に既に同じアプリがある場合（会社支給の Mac に入っている Notion など）、その cask だけ `brew bundle` が失敗します。残りの手順は続けて実行され、最後に失敗として報告されます。アプリ自体は使えるので無視して構いません。
 
 ## windowsの場合以下の対応を追加で行ってください
 

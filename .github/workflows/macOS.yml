@@ -24,19 +24,21 @@ jobs:
           fi
 
       # push されたブランチの内容をテストするため、main ではなくそのブランチを clone する。
-      - name: Install yadm and clone dotfiles
-        run: |
-          sudo mkdir -p /usr/local/bin
-          sudo curl -fsSL https://github.com/yadm-dev/yadm/raw/master/yadm -o /usr/local/bin/yadm
-          sudo chmod +x /usr/local/bin/yadm
-          yadm clone -b "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" --bootstrap
-
-      - name: Install mise tools
+      - name: Install dotfiles
         env:
           MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: DOTFILES_BRANCH="$GITHUB_REF_NAME" bash .config/yadm/install.sh
+
+      # 途中で失敗して再実行したときと同じ経路（clone 済み → bootstrap）を確認する。
+      - name: Re-run install script
+        env:
+          MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .config/yadm/install.sh
+
+      - name: Check vendor repositories
         run: |
-          eval "$(/opt/homebrew/bin/brew shellenv)"
-          mise install
+          test -f ~/dev/vendor/fzf-git.sh/fzf-git.sh
+          test -f ~/dev/vendor/catppuccin-delta/catppuccin.gitconfig
 
       - name: Check Neovim setup
         run: |

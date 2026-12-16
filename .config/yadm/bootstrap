@@ -85,6 +85,20 @@ if [ "$system_type" = "Linux" ]; then
   sudo locale-gen ja_JP.UTF-8
 fi
 
+# PATH に brew がなくても、インストール済みなら読み込む（再実行時に入れ直さないようにする）。
+if ! command -v brew >/dev/null 2>&1; then
+  for candidate in \
+    /opt/homebrew/bin/brew \
+    /usr/local/bin/brew \
+    /home/linuxbrew/.linuxbrew/bin/brew \
+    "$HOME/.linuxbrew/bin/brew"; do
+    if [ -x "$candidate" ]; then
+      eval "$("$candidate" shellenv)"
+      break
+    fi
+  done
+fi
+
 # Homebrew/Linuxbrew がなければインストールする。
 if ! command -v brew >/dev/null 2>&1; then
   echo "[Step] Homebrew をインストールしています"

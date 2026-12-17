@@ -15,8 +15,6 @@ vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained", "CursorHold", "CursorHo
 	desc = "Auto reload if file changed",
 })
 
--- tmux/tuiosの別paneでAI等が書き換えた場合、フォーカス移動イベントが
--- 発火しないままnvim側が気づかないケースがあるため、タイマーでも定期確認する
 local checktime_timer = vim.uv.new_timer()
 checktime_timer:start(1000, 1000, function()
 	vim.schedule(function()

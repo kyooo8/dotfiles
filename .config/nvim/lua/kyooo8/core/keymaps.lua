@@ -12,6 +12,30 @@ keymap.set("n", "nh", ":nohl<CR>", { desc = "Clear search highlights" })
 keymap.set("n", "<leader>+", "<C-a>", { desc = "Increment" })
 keymap.set("n", "<leader>-", "<C-x>", { desc = "Decrement" })
 
+local function copy_project_path(format)
+	local path = vim.api.nvim_buf_get_name(0)
+	if path == "" or vim.bo.buftype ~= "" then
+		vim.notify("No file to copy a path for", vim.log.levels.WARN)
+		return
+	end
+
+	local root = vim.fs.root(path, { { ".git", ".jj" } }) or vim.fn.getcwd()
+	path = vim.fs.relpath(root, path) or path
+	vim.fn.setreg("+", format and format(path) or path, "v")
+end
+
+keymap.set("n", "<leader>..", copy_project_path, { desc = "Copy project-relative file path" })
+keymap.set("n", "<leader>./", function()
+	copy_project_path(function(path)
+		return vim.fs.dirname(path) or "."
+	end)
+end, { desc = "Copy project-relative directory path" })
+keymap.set("n", "<leader>.l", function()
+	copy_project_path(function(path)
+		return ("%s:%d"):format(path, vim.api.nvim_win_get_cursor(0)[1])
+	end)
+end, { desc = "Copy project-relative file path with line number" })
+
 keymap.set("n", "si", "<cmd>vsplit<CR>")
 keymap.set("n", "su", "<cmd>split<CR>")
 keymap.set("n", "sh", "<C-w>h")

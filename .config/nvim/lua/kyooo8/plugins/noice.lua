@@ -50,19 +50,26 @@ return {
 			},
 		})
 
-		-- `:Noice last` と同じ仕組み(noice.message.manager)で直近のメッセージを取得する。
-		-- vim.notify由来の通知だけでなく、Ctrl-gのようなecho系メッセージも対象になる。
-		vim.keymap.set("n", "<leader>ny", function()
-			local manager = require("noice.message.manager")
-			local messages = manager.get(nil, { history = true, sort = true })
-			local last = messages[#messages]
-			if not last then
-				vim.notify("No notifications yet", vim.log.levels.WARN)
-				return
-			end
+		vim.keymap.set("n", "<leader>nf", function()
+			Snacks.picker("noice", {
+				focus = "list",
+				win = { list = { keys = { ["y"] = "confirm" } } },
+				-- 一覧の1行目ではなく、通知の本文を改行ごとコピーする。
+				confirm = function(picker, item)
+					if item then
+						vim.fn.setreg("+", item.message:content(), "v")
+						picker:close()
+					end
+				end,
+			})
+		end, { desc = "Find in notification history" })
 
-			vim.fn.setreg("+", last:content())
-			vim.notify("Copied last message to clipboard", vim.log.levels.INFO)
-		end, { desc = "Copy last notification/message text" })
+		vim.keymap.set("n", "<leader>nn", function()
+			local filter = require("noice.config").options.commands.history.filter
+			local messages = require("noice.message.manager").get(filter, { history = true, sort = true, count = 1 })
+			if messages[1] then
+				vim.fn.setreg("+", messages[1]:content(), "v")
+			end
+		end, { desc = "Copy newest notification/message" })
 	end,
 }

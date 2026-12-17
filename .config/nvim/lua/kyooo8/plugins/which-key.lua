@@ -9,6 +9,7 @@ return {
 		local wk = require("which-key")
 		wk.setup()
 		wk.add({
+			{ "<leader>.", group = "Copy path" },
 			{ "<leader>f", group = "Find" },
 			{ "<leader>e", group = "Explorer" },
 			{ "<leader>g", group = "Git" },
@@ -19,6 +20,7 @@ return {
 			{ "<leader>c", group = "Color" },
 			{ "<leader>x", group = "Trouble" },
 			{ "<leader>m", group = "Format" },
+			{ "<leader>n", group = "Notifications" },
 			{ "<leader>o", group = "Oil" },
 		})
 	end,

@@ -76,7 +76,7 @@ _fzf_comprun() {
   esac
 }
 
-source ~/dev/vendor/fzf-git.sh/fzf-git.sh
+[[ -f ~/dev/vendor/fzf-git.sh/fzf-git.sh ]] && source ~/dev/vendor/fzf-git.sh/fzf-git.sh
 
 # eza
 alias ls="eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions"
@@ -96,21 +96,23 @@ zle -N yazi-ghq
 bindkey '^]' yazi-ghq
 
 alias ca='cursor-agent'
-alias env='envchain'
 alias n='nvim'
 alias tf='terraform'
 export XDG_CONFIG_HOME="$HOME/.config"
 
-precmd() {
+autoload -Uz add-zsh-hook
+_set_title_precmd() {
   print -Pn "\e]0;%1~\a"
 }
-preexec() {
+_set_title_preexec() {
   print -n "\e]0;${1%% *} | ${PWD:t}\a"
 }
+add-zsh-hook precmd _set_title_precmd
+add-zsh-hook preexec _set_title_preexec
 
-# Google Clould SDK
-if [ -f '${HOME}/google-cloud-sdk/path.zsh.inc' ]; then . '${HOME}/google-cloud-sdk/path.zsh.inc'; fi
-if [ -f '${HOME}/google-cloud-sdk/completion.zsh.inc' ]; then . '${HOME}/google-cloud-sdk/completion.zsh.inc'; fi
+# Google Cloud SDK
+if [ -f "${HOME}/google-cloud-sdk/path.zsh.inc" ]; then . "${HOME}/google-cloud-sdk/path.zsh.inc"; fi
+if [ -f "${HOME}/google-cloud-sdk/completion.zsh.inc" ]; then . "${HOME}/google-cloud-sdk/completion.zsh.inc"; fi
 
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
@@ -123,4 +125,4 @@ eval "$(wt shell-init)"
 
 # Kiro CLI post block. Keep at the bottom of this file.
 [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
-export PATH="/opt/homebrew/opt/curl/bin:$PATH"
+[[ -d /opt/homebrew/opt/curl/bin ]] && export PATH="/opt/homebrew/opt/curl/bin:$PATH"

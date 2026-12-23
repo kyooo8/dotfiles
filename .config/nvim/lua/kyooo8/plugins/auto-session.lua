@@ -15,7 +15,6 @@ return {
 
 		auto_session.setup({
 			auto_restore_enabled = false,
-			bypass_save_filetypes = { "snacks_dashboard" },
 			auto_session_suppress_dirs = { "~/", "~/dev/", "~/tmp/", "~/tools/", "~/Shared/" },
 		})
 	end,

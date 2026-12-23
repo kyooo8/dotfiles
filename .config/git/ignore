@@ -1,7 +1,13 @@
 .DS_Store
+
 mise.toml
 .nvim.lua
-**/.claude/settings.local.json
+
 .claude/
 .codex/
+.pi/
+
 CLAUDE.md
+AGENTS.md
+
+**/.claude/settings.local.json

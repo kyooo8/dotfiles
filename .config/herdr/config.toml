@@ -13,7 +13,9 @@ active_row_bg = "#313244"
 status_indicators = "symbols"
 host_cursor = "auto"
 agent_panel_sort = "spaces"
-hide_tab_bar_when_single_tab = true
+# タブ名を 1 タブのときも表示する。マウスでの作成は標準の名前入力を使う。
+hide_tab_bar_when_single_tab = false
+prompt_new_tab_name = true
 sidebar_width = 32
 sidebar_max_width = 40
 
@@ -34,8 +36,10 @@ directory = "~/dev/.worktrees"
 
 [keys]
 prefix = "ctrl+s"
-split_horizontal = "prefix+u"
-split_vertical = "prefix+i"
+# 標準アクションを無効化し、同じキーを用途入力ポップアップに割り当てる。
+new_tab = ""
+split_horizontal = ""
+split_vertical = ""
 focus_pane_left = "ctrl+h"
 focus_pane_down = "ctrl+j"
 focus_pane_up = "ctrl+k"
@@ -46,6 +50,24 @@ previous_agent = "prefix+k"
 next_agent = "prefix+j"
 focus_agent = "prefix+1..9"
 switch_tab = ""
+
+[[keys.command]]
+key = "prefix+c"
+type = "popup"
+description = "用途を付けてタブを作成"
+command = '/bin/sh "$HOME/.config/herdr/open-named.sh" tab'
+
+[[keys.command]]
+key = "prefix+u"
+type = "popup"
+description = "用途を付けて下に分割"
+command = '/bin/sh "$HOME/.config/herdr/open-named.sh" down'
+
+[[keys.command]]
+key = "prefix+i"
+type = "popup"
+description = "用途を付けて右に分割"
+command = '/bin/sh "$HOME/.config/herdr/open-named.sh" right'
 
 [experimental]
 switch_ascii_input_source_in_prefix = true
